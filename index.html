@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>간단 경매 사이트 — UI 샘플</title>
+  <meta name="description" content="간단한 경매 사이트 UI 템플릿 (HTML/CSS/JS)" />
+  <style>
+    :root{--bg:#f4f6f8;--card:#fff;--accent:#0b74de;--muted:#6b7280}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,-apple-system,'Noto Sans KR',sans-serif;background:var(--bg);color:#0f172a}
+    .wrap{max-width:1200px;margin:28px auto;padding:18px}
+
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+    .logo{display:flex;gap:12px;align-items:center}
+    .logo img{width:44px;height:44px;border-radius:8px}
+    .logo h1{font-size:18px;margin:0}
+    .search{flex:1;margin:0 20px}
+    .search input{width:100%;padding:10px 14px;border-radius:8px;border:1px solid #e5e7eb}
+    .header-actions{display:flex;gap:12px}
+    .btn{background:var(--accent);color:#fff;padding:8px 12px;border-radius:8px;text-decoration:none;border:none;cursor:pointer}
+
+    .layout{display:grid;grid-template-columns:250px 1fr;gap:16px}
+    /* sidebar */
+    aside{background:var(--card);padding:14px;border-radius:10px;box-shadow:0 6px 18px rgba(7,12,20,0.06)}
+    aside h3{margin:0 0 10px 0;font-size:14px}
+    .filter-group{margin-bottom:12px}
+    .filter-group label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+    .filter-group input,.filter-group select{width:100%;padding:8px;border:1px solid #e6e9ee;border-radius:8px}
+
+    /* main */
+    main{min-height:400px}
+    .controls{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+    .controls .sort{font-size:14px;color:var(--muted)}
+
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+    .card{background:var(--card);padding:12px;border-radius:12px;box-shadow:0 6px 18px rgba(7,12,20,0.04);display:flex;flex-direction:column}
+    .card img{width:100%;height:150px;object-fit:cover;border-radius:8px}
+    .card .meta{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+    .title{font-weight:700;font-size:15px}
+    .muted{color:var(--muted);font-size:13px}
+    .bid-row{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+    .price{font-weight:800}
+    .time{background:#fff6ea;padding:6px 8px;border-radius:8px;font-size:13px}
+    .small{font-size:12px;color:var(--muted)}
+
+    footer{margin-top:18px;text-align:center;color:var(--muted);font-size:13px}
+
+    /* modal */
+    .modal-backdrop{position:fixed;inset:0;background:rgba(3,7,18,0.45);display:none;align-items:center;justify-content:center;padding:20px}
+    .modal{background:var(--card);padding:18px;border-radius:12px;max-width:520px;width:100%;box-shadow:0 18px 40px rgba(7,12,20,0.5)}
+    .modal h2{margin-top:0}
+    .modal .actions{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}
+
+    @media (max-width:900px){.layout{grid-template-columns:1fr}aside{order:2}.search{margin:12px 0}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo">
+        <img src="https://via.placeholder.com/80x80.png?text=A" alt="logo">
+        <div>
+          <h1>간단 경매사이트</h1>
+          <div class="small">실제 입찰 기능 없음 — UI 데모</div>
+        </div>
+      </div>
+
+      <div class="search">
+        <input type="search" placeholder="아이템 검색, 예: 빈티지 시계, 한정판 스니커즈...">
+      </div>
+
+      <div class="header-actions">
+        <button class="btn">내 입찰</button>
+        <button class="btn" style="background:#10b981">새 경매 올리기</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside aria-label="필터">
+        <h3>필터</h3>
+        <div class="filter-group">
+          <label for="category">카테고리</label>
+          <select id="category">
+            <option>전체</option>
+            <option>예술품</option>
+            <option>시계</option>
+            <option>패션</option>
+            <option>수집품</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="minbid">최소 입찰가 (KRW)</label>
+          <input id="minbid" type="number" placeholder="0">
+        </div>
+        <div class="filter-group">
+          <label>상태</label>
+          <label><input type="checkbox"> 즉시 구매 가능</label><br>
+          <label><input type="checkbox"> 무료 배송</label>
+        </div>
+        <div style="margin-top:8px">
+          <button class="btn" style="width:100%">적용</button>
+        </div>
+      </aside>
+
+      <main>
+        <div class="controls">
+          <div class="sort">정렬: <strong>남은 시간 빠른 순</strong></div>
+          <div class="small">총 <strong id="total-count">6</strong>개 경매중</div>
+        </div>
+
+        <section class="grid" id="items">
+          <!-- 카드 예시들 -->
+
+          <article class="card" data-ends="2025-10-26T13:00:00+09:00">
+            <img src="https://via.placeholder.com/400x300.png?text=Item+1" alt="Item 1">
+            <div class="meta">
+              <div>
+                <div class="title">빈티지 손목시계</div>
+                <div class="muted small">판매자: vintage_store</div>
+              </div>
+              <div class="small">조회 1.2k</div>
+            </div>
+            <div class="bid-row">
+              <div>
+                <div class="small">현재가</div>
+                <div class="price">₩ 320,000</div>
+              </div>
+              <div>
+                <div class="time" data-countdown>--:--:--</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:10px">
+              <button class="btn" onclick="openBid(this)">즉시입찰</button>
+              <button class="btn" style="background:#e5e7eb;color:#111" onclick="openDetail(this)">상세보기</button>
+            </div>
+          </article>
+
+          <article class="card" data-ends="2025-10-25T23:30:00+09:00">
+            <img src="https://via.placeholder.com/400x300.png?text=Item+2" alt="Item 2">
+            <div class="meta">
+              <div>
+                <div class="title">한정판 스니커즈</div>
+                <div class="muted small">판매자: sneakerhub</div>
+              </div>
+              <div class="small">관심 980</div>
+            </div>
+            <div class="bid-row">
+              <div>
+                <div class="small">현재가</div>
+                <div class="price">₩ 150,000</div>
+              </div>
+              <div>
+                <div class="time" data-countdown>--:--:--</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:10px">
+              <button class="btn" onclick="openBid(this)">즉시입찰</button>
+              <button class="btn" style="background:#e5e7eb;color:#111" onclick="openDetail(this)">상세보기</button>
+            </div>
+          </article>
+
+          <article class="card" data-ends="2025-11-01T10:00:00+09:00">
+            <img src="https://via.placeholder.com/400x300.png?text=Item+3" alt="Item 3">
+            <div class="meta">
+              <div>
+                <div class="title">아트 프린트 세트</div>
+                <div class="muted small">판매자: artfactory</div>
+              </div>
+              <div class="small">관심 204</div>
+            </div>
+            <div class="bid-row">
+              <div>
+                <div class="small">현재가</div>
+                <div class="price">₩ 45,000</div>
+              </div>
+              <div>
+                <div class="time" data-countdown>--:--:--</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:10px">
+              <button class="btn" onclick="openBid(this)">즉시입찰</button>
+              <button class="btn" style="background:#e5e7eb;color:#111" onclick="openDetail(this)">상세보기</button>
+            </div>
+          </article>
+
+          <article class="card" data-ends="2025-10-27T16:45:00+09:00">
+            <img src="https://via.placeholder.com/400x300.png?text=Item+4" alt="Item 4">
+            <div class="meta">
+              <div>
+                <div class="title">골동품 카메라</div>
+                <div class="muted small">판매자: oldlens</div>
+              </div>
+              <div class="small">관심 712</div>
+            </div>
+            <div class="bid-row">
+              <div>
+                <div class="small">현재가</div>
+                <div class="price">₩ 98,000</div>
+              </div>
+              <div>
+                <div class="time" data-countdown>--:--:--</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:10px">
+              <button class="btn" onclick="openBid(this)">즉시입찰</button>
+              <button class="btn" style="background:#e5e7eb;color:#111" onclick="openDetail(this)">상세보기</button>
+            </div>
+          </article>
+
+          <article class="card" data-ends="2025-10-26T09:20:00+09:00">
+            <img src="https://via.placeholder.com/400x300.png?text=Item+5" alt="Item 5">
+            <div class="meta">
+              <div>
+                <div class="title">레어 코믹북</div>
+                <div class="muted small">판매자: comic_house</div>
+              </div>
+              <div class="small">관심 430</div>
+            </div>
+            <div class="bid-row">
+              <div>
+                <div class="small">현재가</div>
+                <div class="price">₩ 220,000</div>
+              </div>
+              <div>
+                <div class="time" data-countdown>--:--:--</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:10px">
+              <button class="btn" onclick="openBid(this)">즉시입찰</button>
+              <button class="btn" style="background:#e5e7eb;color:#111" onclick="openDetail(this)">상세보기</button>
+            </div>
+          </article>
+
+          <article class="card" data-ends="2025-10-28T20:00:00+09:00">
+            <img src="https://via.placeholder.com/400x300.png?text=Item+6" alt="Item 6">
+            <div class="meta">
+              <div>
+                <div class="title">한정판 포스터</div>
+                <div class="muted small">판매자: posterland</div>
+              </div>
+              <div class="small">관심 86</div>
+            </div>
+            <div class="bid-row">
+              <div>
+                <div class="small">현재가</div>
+                <div class="price">₩ 12,000</div>
+              </div>
+              <div>
+                <div class="time" data-countdown>--:--:--</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:10px">
+              <button class="btn" onclick="openBid(this)">즉시입찰</button>
+              <button class="btn" style="background:#e5e7eb;color:#111" onclick="openDetail(this)">상세보기</button>
+            </div>
+          </article>
+
+        </section>
+
+        <footer>이 UI는 예시입니다 — 실제 결제/입찰 기능은 구현되어 있지 않습니다.</footer>
+      </main>
+    </div>
+  </div>
+
+  <!-- 모달 -->
+  <div class="modal-backdrop" id="modal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <h2 id="modal-title">입찰하기</h2>
+      <div id="modal-body">
+        <p class="small">아이템: <strong id="modal-item">-</strong></p>
+        <p class="small">현재가: <strong id="modal-price">-</strong></p>
+        <label class="small">입찰액 (KRW)</label>
+        <input id="bid-input" type="number" style="width:100%;padding:8px;border-radius:8px;border:1px solid #e6e9ee">
+      </div>
+      <div class="actions">
+        <button class="btn" onclick="submitBid()">입찰 제출</button>
+        <button class="btn" style="background:#e5e7eb;color:#111" onclick="closeModal()">취소</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 카운트다운 초기화
+    function initCountdowns(){
+      const items = document.querySelectorAll('[data-ends]');
+      items.forEach(card => {
+        const ends = card.getAttribute('data-ends');
+        const el = card.querySelector('[data-countdown]');
+        if(!ends || !el) return;
+        update();
+        function update(){
+          const now = new Date();
+          const end = new Date(ends);
+          const diff = end - now;
+          if(diff <= 0){ el.textContent = '종료'; }
+          else{
+            const d = Math.floor(diff/1000);
+            const h = String(Math.floor(d/3600)).padStart(2,'0');
+            const m = String(Math.floor(d%3600/60)).padStart(2,'0');
+            const s = String(d%60).padStart(2,'0');
+            el.textContent = h+':'+m+':'+s;
+          }
+        }
+        setInterval(update,1000);
+      })
+    }
+    initCountdowns();
+
+    // 모달 열기
+    function openBid(button){
+      const card = button.closest('.card');
+      const title = card.querySelector('.title').textContent;
+      const price = card.querySelector('.price').textContent;
+      document.getElementById('modal-item').textContent = title;
+      document.getElementById('modal-price').textContent = price;
+      document.getElementById('bid-input').value = '';
+      document.getElementById('modal').style.display = 'flex';
+    }
+    function closeModal(){ document.getElementById('modal').style.display = 'none'; }
+
+    function submitBid(){
+      const val = document.getElementById('bid-input').value;
+      if(!val || Number(val) <= 0){ alert('유효한 입찰가를 입력하세요'); return; }
+      alert('입찰이 제출되었습니다 (데모) — 입찰가: ' + val + '원');
+      closeModal();
+    }
+
+    // 상세보기(간단)
+    function openDetail(btn){
+      const card = btn.closest('.card');
+      const title = card.querySelector('.title').textContent;
+      const seller = card.querySelector('.muted').textContent;
+      alert(title + '\n' + seller + '\n(상세 페이지로 연결되는 동작을 여기에 구현하세요)');
+    }
+  </script>
+</body>
+</html>
